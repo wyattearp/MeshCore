@@ -36,7 +36,7 @@ void HeltecRC32Board::powerOff() {
 }
 
 void HeltecRC32Board::onBeforeTransmit() {
-  digitalWrite(P_LORA_TX_LED, HIGH);
+  if (tx_led_enabled) digitalWrite(P_LORA_TX_LED, HIGH);
 }
 
 void HeltecRC32Board::onAfterTransmit() {

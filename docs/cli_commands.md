@@ -717,6 +717,18 @@ Refer to the node's manual for the correct settings to use.
 
 ---
 
+#### Enable or disable the LoRa TX LED (ESP32 boards)
+**Usage:**
+- `get leds`
+- `set leds <state>`
+
+**Parameters:**
+- `state`: `on` or `off`
+
+**Default:** `on`
+
+---
+
 #### View or change the flood advert interval
 **Usage:**
 - `get flood.advert.interval`

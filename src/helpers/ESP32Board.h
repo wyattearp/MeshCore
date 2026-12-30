@@ -16,9 +16,14 @@
 #include "esp_system.h"
 #include <driver/rtc_io.h>
 #include <helpers/KeyValueStore.h>
+#include <helpers/TxLedCommand.h>
 
 class ESP32Board : public mesh::MainBoard {
 protected:
+#if defined(P_LORA_TX_LED)
+  KeyValueStore* led_prefs = NULL;
+  bool tx_led_enabled = true;
+#endif
   uint8_t startup_reason;
   bool inhibit_sleep = false;
   static inline portMUX_TYPE sleepMux = portMUX_INITIALIZER_UNLOCKED;
@@ -52,7 +57,19 @@ public:
   #endif    
   }
 
+#if defined(P_LORA_TX_LED)
+  void attachDynamicPrefs(KeyValueStore* prefs) {
+    led_prefs = prefs;
+    char val[4] = "";
+    prefs->getByKey("leds", val, sizeof(val) - 1);
+    tx_led_enabled = strcmp(val, "0") != 0;
+  }
+  bool handleCommand(const char* command, uint32_t sender_timestamp, char* reply) override {
+    return handleTxLedCommand(command, reply, led_prefs, tx_led_enabled);
+  }
+#else
   void attachDynamicPrefs(KeyValueStore* prefs) { }  // no-op
+#endif
 
   // Temperature from ESP32 MCU
   float getMCUTemperature() override {
@@ -123,7 +140,7 @@ public:
 
 #if defined(P_LORA_TX_LED)
   void onBeforeTransmit() override {
-    digitalWrite(P_LORA_TX_LED, HIGH);   // turn TX LED on
+    if (tx_led_enabled) digitalWrite(P_LORA_TX_LED, HIGH);   // turn TX LED on
   }
   void onAfterTransmit() override {
     digitalWrite(P_LORA_TX_LED, LOW);   // turn TX LED off
